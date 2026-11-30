@@ -1,11 +1,12 @@
 import { trackingNumber } from "@/lib/store";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, ClipboardList, MapPin, Search, Video } from "lucide-react";
+import { CalendarDays, ClipboardList, FlaskConical, MapPin, Search, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, StatusBadge, TypeBadge, Avatar } from "@/components/app/common";
 import { QueueCard } from "@/components/app/widgets";
 import { canJoin, memberOf, slotDateTime, useActiveMember, useSession, useStore } from "@/lib/store";
 import { meta } from "@/lib/meta";
+import { fmtTime } from "@/lib/utils";
 import { format } from "date-fns";
 
 export const Route = createFileRoute("/patient/")({
@@ -23,6 +24,7 @@ function PatientDashboard() {
   const next = upcoming[0];
   const doc = next && s.users.find((u) => u.id === next.doctorId);
   const dp = next && s.doctors.find((d) => d.userId === next.doctorId);
+  const labTokens = s.labOrders.filter((o) => o.patientId === user.id && o.token && ["Requested", "Sample collected"].includes(o.status)).sort((a, b) => `${a.date} ${a.time ?? ""}`.localeCompare(`${b.date} ${b.time ?? ""}`));
   const followUps = s.consultations.filter((c) => c.patientId === user.id && memberOf(s.appointments.find((a) => a.id === c.appointmentId)) === member && c.followUpRequired && c.completedAt);
 
   return (
@@ -69,6 +71,20 @@ function PatientDashboard() {
           </div>
         </div>
       </div>
+
+      {labTokens.length > 0 && (
+        <section className="mt-8" aria-label="Lab test tokens">
+          <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold"><FlaskConical className="h-5 w-5 text-primary" />Lab test tokens</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {labTokens.map((o) => (
+              <div key={o.id} className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4 shadow-soft">
+                <div className="min-w-0"><p className="truncate font-medium">{s.labs.find((l) => l.userId === o.labId)?.labName ?? s.users.find((u) => u.id === o.labId)?.name ?? "Laboratory"}</p><p className="text-sm text-muted-foreground">{o.date}{o.time ? ` · ${fmtTime(o.time)}` : ""} · {o.status} · {o.tests}</p></div>
+                <p className="shrink-0 font-display text-2xl font-bold text-primary">#{o.token}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {upcoming.length > 1 && (
         <section className="mt-8">

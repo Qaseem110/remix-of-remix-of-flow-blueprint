@@ -173,7 +173,7 @@ function Book() {
         {step === 3 && (
           <>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            {[["Patient", forWho === "main" ? user.name : forWho === "new" ? newName : members.find((m) => m.id === forWho)?.name ?? ""], ["Doctor", u.name], ["Type", type === "online" ? "Online Consultation" : "In-Clinic Consultation"], ["Date", date], ["Queue number", allocation ? `#${allocation.queueNumber}` : "Full"], ["Estimated time", allocation ? fmtTime(allocation.time) : "Unavailable"], ["Location", type === "online" ? "Video link available in app" : branch ? `${branch.data.title}, ${branch.data.details}` : `${d.clinicName}, ${d.clinicAddress}`], ["Fee", fmtPrice(d.fee)], ["Reason", reason], ["Documents", `${docs.length} file(s)`]].map(([k, v]) => (
+            {[["Patient", forWho === "main" ? user.name : forWho === "new" ? newName : members.find((m) => m.id === forWho)?.name ?? ""], ["Doctor", u.name], ["Type", type === "online" ? "Online Consultation" : "In-Clinic Consultation"], ["Date", date], ["Queue number", allocation ? `#${allocation.queueNumber}` : "Full"], ["Estimated time", allocation ? fmtTime(allocation.time) : "Unavailable"], ["Location", type === "online" ? "Video link available in app" : branch ? `${branch.data.title}, ${branch.data.details}` : `${d.clinicName}, ${d.clinicAddress}`], ["Fee", allocation ? (allocation.fee === 0 ? "Free checkup" : fmtPrice(allocation.fee)) : fmtPrice(d.fee)], ["Reason", reason], ["Documents", `${docs.length} file(s)`]].map(([k, v]) => (
               <div key={k} className="rounded-lg bg-muted p-3"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>
             ))}
           </dl>
@@ -213,12 +213,13 @@ function Book() {
         </div>
         {av && <div className="rounded-[22px] border bg-card p-5 shadow-soft">
           <h2 className="flex items-center gap-2 font-bold text-secondary-foreground"><Clock className="h-4 w-4 text-primary" />Weekly timings</h2>
-          <div className="mt-3 space-y-1.5 text-sm">{DAYS.map((day, i) => { const sh = weekdayShifts(av, i); return <div key={day} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-2"><span className="text-muted-foreground">{day}</span><span className={sh.length ? "font-medium" : "text-muted-foreground"}>{sh.length ? sh.map((x) => `${fmtTime(x.start)}–${fmtTime(x.end)}`).join(" / ") : "Off"}</span></div>; })}</div>
+          <div className="mt-3 space-y-1.5 text-sm">{DAYS.map((day, i) => { const sh = weekdayShifts(av, i); return <div key={day} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-2"><span className="text-muted-foreground">{day}</span><span className={sh.length ? "font-medium" : "text-muted-foreground"}>{sh.length ? sh.map((x) => `${fmtTime(x.start)}–${fmtTime(x.end)}${x.fee === 0 ? " · Free" : x.fee !== undefined ? ` · ${fmtPrice(x.fee)}` : ""}`).join(" / ") : "Off"}</span></div>; })}</div>
         </div>}
         {allocation && step > 0 && <div className="rounded-[22px] border border-primary/30 bg-secondary p-5 shadow-soft">
           <p className="text-xs text-muted-foreground">Your place on {date}</p>
           <p className="font-display text-3xl font-bold text-primary">#{allocation.queueNumber}</p>
           <p className="text-sm">Estimated time {fmtTime(allocation.time)}</p>
+          <p className="mt-1 text-sm font-semibold">{allocation.fee === 0 ? <span className="rounded-full bg-accent px-2 py-0.5 text-accent-foreground">Free checkup slot</span> : `Fee ${fmtPrice(allocation.fee)}`}</p>
         </div>}
       </aside>
       </div>

@@ -37,7 +37,6 @@ const NAV: Record<Role, { to: string; label: string; icon: typeof LayoutDashboar
     { to: "/patient/records", label: "Health Records", icon: ClipboardList },
     { to: "/patient/medicines", label: "Find Medicine", icon: Pill },
     { to: "/patient/labs", label: "Lab Tests", icon: FlaskConical },
-    { to: "/patient/free-checkups", label: "Free Checkups", icon: HeartHandshake },
     { to: "/discussions", label: "Discussions", icon: MessagesSquare },
     { to: "/patient/profile", label: "Profile", icon: User },
   ],
@@ -48,7 +47,6 @@ const NAV: Record<Role, { to: string; label: string; icon: typeof LayoutDashboar
     { to: "/doctor/availability", label: "Availability", icon: Clock },
     { to: "/doctor/labs", label: "Lab Reports", icon: FlaskConical },
     { to: "/doctor/reception", label: "Reception", icon: Users },
-    { to: "/doctor/volunteer", label: "Volunteer", icon: HeartHandshake },
     { to: "/discussions", label: "Discussions", icon: MessagesSquare },
     { to: "/doctor/profile", label: "Profile", icon: User },
   ],
@@ -132,7 +130,6 @@ function GuestShell({ children }: { children: ReactNode }) {
   const links = [
     { to: "/patient/doctors", label: "Doctors" },
     { to: "/patient/labs", label: "Lab Tests" },
-    { to: "/patient/free-checkups", label: "Free Consultancy" },
     { to: "/discussions", label: "Discussions" },
   ] as const;
   return (

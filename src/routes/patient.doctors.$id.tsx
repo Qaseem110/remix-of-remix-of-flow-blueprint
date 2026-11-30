@@ -79,10 +79,11 @@ function DoctorProfile() {
             <h2 className="mb-4 flex items-center gap-2 font-display text-lg font-semibold"><CalendarDays className="h-5 w-5 text-primary" />Available dates</h2>
             <BookingDatePicker doctorId={id} date={date} onDate={setDate} />
             <Button className="mt-4 w-full" size="lg" disabled={!allocation} asChild={!!allocation}>
-              {allocation ? <Link to="/patient/book/$doctorId" params={{ doctorId: id }} search={{ date }}>Book {date}</Link> : <span>No places available</span>}
+              {allocation ? <Link to="/patient/book/$doctorId" params={{ doctorId: id }} search={{ date }}>Book {date} · {allocation.fee === 0 ? "Free" : fmtPrice(allocation.fee)}</Link> : <span>No places available</span>}
             </Button>
           </section>
-          {av && <section className="rounded-[22px] border bg-card p-5 shadow-soft"><h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold"><Clock className="h-5 w-5 text-primary" />Weekly timings</h2><div className="divide-y text-sm">{DAYS.map((day, i) => { const shifts = weekdayShifts(av, i); return <div key={day} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-2 py-2"><span className="font-semibold">{day}</span><span className={shifts.length ? "text-right" : "text-right text-muted-foreground"}>{shifts.length ? shifts.map((s) => `${fmtTime(s.start)}–${fmtTime(s.end)}`).join(" / ") : "Closed"}</span></div>; })}</div></section>}
+          {av && Object.values(av.weeklyShifts ?? {}).some((xs) => xs.some((x) => x.fee === 0)) && <section className="rounded-[22px] border border-accent bg-accent/15 p-5 shadow-soft"><h2 className="font-display text-lg font-semibold">Free checkup slots</h2><p className="mt-1 text-sm text-muted-foreground">This doctor offers free (volunteer) checkups at the times marked "Free" below.</p></section>}
+          {av && <section className="rounded-[22px] border bg-card p-5 shadow-soft"><h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold"><Clock className="h-5 w-5 text-primary" />Weekly timings</h2><div className="divide-y text-sm">{DAYS.map((day, i) => { const shifts = weekdayShifts(av, i); return <div key={day} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-2 py-2"><span className="font-semibold">{day}</span><span className={shifts.length ? "text-right" : "text-right text-muted-foreground"}>{shifts.length ? shifts.map((x) => `${fmtTime(x.start)}–${fmtTime(x.end)}${x.fee === 0 ? " · Free" : x.fee !== undefined ? ` · ${fmtPrice(x.fee)}` : ""}`).join(" / ") : "Closed"}</span></div>; })}</div></section>}
         </aside>
       </div>
     </div>

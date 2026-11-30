@@ -16,14 +16,16 @@ export function ShiftEditor({ shifts, onChange, id }: { shifts: Shift[]; onChang
   return (
     <div className="space-y-3">
       {shifts.map((shift, i) => (
-        <div key={i} className="grid grid-cols-[1fr_1fr] items-end gap-3 sm:grid-cols-[1fr_1fr_100px_36px]">
+        <div key={i} className="grid grid-cols-[1fr_1fr] items-end gap-3 sm:grid-cols-[1fr_1fr_90px_110px_36px]">
           <div className="min-w-0"><Label htmlFor={`${id}-${i}-start`}>Start · {fmtTime(shift.start)}</Label><Input id={`${id}-${i}-start`} type="time" value={shift.start} onChange={(e) => change(i, { start: e.target.value })} className="mt-1 min-w-0" /></div>
           <div className="min-w-0"><Label htmlFor={`${id}-${i}-end`}>End · {fmtTime(shift.end)}</Label><Input id={`${id}-${i}-end`} type="time" value={shift.end} onChange={(e) => change(i, { end: e.target.value })} className="mt-1 min-w-0" /></div>
           <div><Label htmlFor={`${id}-${i}-capacity`}>Patients</Label><Input id={`${id}-${i}-capacity`} type="number" min={1} step={1} value={Number.isNaN(shift.capacity) ? "" : shift.capacity} onChange={(e) => change(i, { capacity: Number(e.target.value) })} className="mt-1" /></div>
+          <div><Label htmlFor={`${id}-${i}-fee`}>Price (PKR){shift.fee === 0 ? " · Free" : ""}</Label><Input id={`${id}-${i}-fee`} type="number" min={0} step={1} placeholder="Normal fee" value={shift.fee ?? ""} onChange={(e) => { const v = e.target.value; const { fee: _old, ...rest } = shift; void _old; onChange(shifts.map((s, index) => index === i ? (v === "" ? rest : { ...rest, fee: Number(v) }) : s)); }} className="mt-1" /></div>
           <Button type="button" size="icon" variant="ghost" aria-label={`Remove shift ${i + 1}`} title={`Remove shift ${i + 1}`} onClick={() => onChange(shifts.filter((_, index) => index !== i))}><Trash2 className="h-4 w-4" /></Button>
         </div>
       ))}
       {shifts.length === 0 && <p className="text-sm text-muted-foreground">Day off</p>}
+      {shifts.length > 0 && <p className="text-xs text-muted-foreground">Leave price empty for your normal fee. Price 0 makes the shift a free volunteer checkup.</p>}
       <Button type="button" size="sm" variant="outline" onClick={add}><Plus className="mr-1 h-4 w-4" />Add shift</Button>
     </div>
   );

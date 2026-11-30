@@ -1,4 +1,5 @@
-export interface Shift { start: string; end: string; capacity: number }
+/** fee: checkup price (PKR) for this shift; 0 = free volunteer checkup; omitted = doctor's normal fee. */
+export interface Shift { start: string; end: string; capacity: number; fee?: number }
 export interface Schedule {
   days: number[]; start: string; end: string; duration: number; dailyLimit?: number;
   /** Minutes the doctor spends per patient; when set, queue times are spaced by this value. */
@@ -21,6 +22,7 @@ export function validateShifts(shifts: Shift[]) {
   sorted.forEach((shift, i) => {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(shift.start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(shift.end) || shift.end <= shift.start) throw new Error("Each shift needs an end time after its start time");
     if (!Number.isInteger(shift.capacity) || shift.capacity < 1 || shift.capacity > timeMinutes(shift.end) - timeMinutes(shift.start)) throw new Error("Patient limit must be a positive whole number within the shift's working minutes");
+    if (shift.fee !== undefined && (!Number.isFinite(shift.fee) || shift.fee < 0)) throw new Error("Shift price must be 0 (free) or more");
     const previous = sorted[i - 1];
     if (previous && previous.end > shift.start) throw new Error("Shifts cannot overlap");
   });
@@ -35,4 +37,10 @@ export function shiftTiming(av: Pick<Schedule, "consultMinutes" | "patientsPerSl
   }
   const slots = Math.ceil(shift.capacity / perSlot);
   return { step: Math.max(1, Math.floor(span / slots)), capacity: shift.capacity, perSlot, slots };
+}
+
+/** Price of the shift containing `time` on `date`; falls back to `base` (the doctor's fee). */
+export function shiftFee(av: Schedule, date: string, time: string, base: number): number {
+  const shift = scheduleShifts(av, date).find((x) => time >= x.start && time < x.end);
+  return shift?.fee ?? base;
 }

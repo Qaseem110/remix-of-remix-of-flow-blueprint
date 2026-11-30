@@ -13,8 +13,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { addDays, addMinutes, format, parse } from "date-fns";
 import { fmtTime } from "@/lib/utils";
 import { readReport } from "@/lib/read-report.functions";
-import { scheduleShifts, shiftTiming, timeMinutes, validateShifts, weekdayShifts, type Shift } from "@/lib/schedule";
-export { scheduleShifts, weekdayShifts, type Shift } from "@/lib/schedule";
+import { scheduleShifts, shiftFee, shiftTiming, timeMinutes, validateShifts, weekdayShifts, type Shift } from "@/lib/schedule";
+export { scheduleShifts, shiftFee, weekdayShifts, type Shift } from "@/lib/schedule";
 
 export type Role = "patient" | "doctor" | "admin" | "pharmacy" | "receptionist" | "lab";
 export type ReceptionPermissions = { book: boolean; queue: boolean; checkIn: boolean; cancel: boolean };
@@ -241,6 +241,8 @@ export interface DocFile {
 
 export interface Appointment {
   id: string;
+  /** Checkup price at booking time (PKR); 0 = free volunteer slot. */
+  fee?: number;
   clinicId?: string;
   clinicName?: string;
   clinicAddress?: string;
@@ -741,7 +743,14 @@ export function getSlots(doctorId: string, date: string, s: State = state, clini
 
 export function nextBooking(doctorId: string, date: string, s: State = state, clinicId?: string) {
   const slot = getSlots(doctorId, date, s, clinicId).find((x) => x.available);
-  return slot ? { time: slot.time, queueNumber: nextQueueNumber(doctorId, date, s, clinicId) } : null;
+  return slot ? { time: slot.time, queueNumber: nextQueueNumber(doctorId, date, s, clinicId), fee: slotFee(doctorId, date, slot.time, s, clinicId) } : null;
+}
+
+/** Price for a doctor's slot: the shift's own price, else the doctor's normal fee. */
+export function slotFee(doctorId: string, date: string, time: string, s: State = state, clinicId?: string): number {
+  const base = s.doctors.find((d) => d.userId === doctorId)?.fee ?? 0;
+  const av = clinicAvailability(doctorId, clinicId, s);
+  return av ? shiftFee(av, date, time, base) : base;
 }
 
 export function nextAvailableDate(doctorId: string, clinicId?: string): string | null {
@@ -1327,7 +1336,7 @@ export async function bookAppointment(input: { clinicLat?: number; clinicLng?: n
   const slot = nextBooking(input.doctorId, input.date, previewState, input.clinicId);
   if (!slot) throw new Error("No places available on this day. Choose another date.");
   const id = numericTrackingNumber();
-  let a: Appointment = { ...input, time: slot.time, payment: input.payment ?? "cash", id, status: "Confirmed", queueNumber: nextQueueNumber(input.doctorId, input.date, state, input.clinicId), createdAt: now() };
+  let a: Appointment = { ...input, time: slot.time, fee: slot.fee, payment: input.payment ?? "cash", id, status: "Confirmed", queueNumber: nextQueueNumber(input.doctorId, input.date, state, input.clinicId), createdAt: now() };
   if (SB) {
     const { supabase } = await import("./supabase");
     const table = TABLES.find((t) => t.key === "appointments");

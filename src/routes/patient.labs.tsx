@@ -60,7 +60,7 @@ function PatientLabs() {
         <h2 className="font-display text-xl font-semibold">My lab tests</h2>
         {orders.length === 0 && <p className="text-muted-foreground">No lab tests yet.</p>}
         {orders.map((o) => (
-          <LabOrderCard key={o.id} o={o}>
+          <LabOrderCard key={o.id} o={o} hideToken>
             {o.status === "Requested" && <Button size="sm" variant="outline" onClick={() => setLabOrderStatus(o.id, "Cancelled").then(() => toast.success("Cancelled"), (e: Error) => toast.error(e.message))}>Cancel</Button>}
             <LabDiscussion orderId={o.id} />
           </LabOrderCard>

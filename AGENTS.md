@@ -36,3 +36,4 @@
 - Queue lookup is by tracking number only (no phone). Doctors post blogs/photos/videos from Discussions; "My Feed" nav removed. Authors may edit their own posts (DB trigger keeps author/kind/pictures). Why: user requests.
 - Signed-in users never see sign-up links; `/register` shows "already signed in". Why: user request.
 - Doctors/reception cannot start an appointment before its booked time (client check + DB trigger `block_early_consultation`). Why: user wants consultations only at the exact time.
+- Checkup prices are per shift (`Shift.fee`, PKR; omitted = doctor fee); fee 0 marks a free volunteer slot shown on the doctor profile. Free-checkup nav/homepage links removed (old volunteer routes kept). Patient lab tokens show on the patient dashboard, not the Lab Tests tab. Why: user merged free checkups into normal booking.

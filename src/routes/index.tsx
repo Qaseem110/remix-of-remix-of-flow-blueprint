@@ -31,7 +31,6 @@ export const Route = createFileRoute("/")({
 const navLinks = [
   { to: "/patient/doctors", label: "Doctors" },
   { to: "/patient/labs", label: "Lab Tests" },
-  { to: "/patient/free-checkups", label: "Free Consultancy", highlight: true },
   { to: "/discussions", label: "Discussions" },
 ] as const;
 
@@ -39,8 +38,7 @@ const carePaths = [
   { n: "01", img: onlineImg, title: "Online Consultation", body: "Video consultations with verified doctors from home.", to: "/patient/doctors" },
   { n: "02", img: consultImg, title: "In-Clinic Appointments", body: "Pick a day, get your queue number and estimated time.", to: "/patient/doctors" },
   { n: "03", img: labImg, title: "Laboratory Tests", body: "Book lab tests and home sample collection.", to: "/patient/labs" },
-  { n: "04", img: emergencyImg, title: "Free Checkups", body: "Free sessions held by volunteer doctors.", to: "/patient/free-checkups" },
-  { n: "05", img: adviceImg, title: "Health Discussions", body: "Ask questions and read advice from doctors.", to: "/discussions" },
+  { n: "04", img: adviceImg, title: "Health Discussions", body: "Ask questions and read advice from doctors.", to: "/discussions" },
 ] as const;
 
 const specialties = [
@@ -152,10 +150,9 @@ function Landing() {
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-[17px]">HealthSahoolat brings trusted doctors, video consultations, in-clinic appointments, laboratory testing and personal health records together in one place.</p>
             <SymptomSearch />
             <div className="mt-4 rounded-[18px] border bg-card p-4 shadow-soft">
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid gap-2 sm:grid-cols-2">
                 <Link to="/patient/doctors" className="flex items-center gap-2 rounded-[11px] border px-3 py-3 text-sm font-semibold hover:border-primary hover:text-primary"><Stethoscope className="h-4 w-4 shrink-0 text-primary" />Find doctors</Link>
                 <Link to="/patient/labs" search={{ lab: undefined, book: false }} className="flex items-center gap-2 rounded-[11px] border px-3 py-3 text-sm font-semibold hover:border-primary hover:text-primary"><FlaskConical className="h-4 w-4 shrink-0 text-primary" />Lab tests</Link>
-                <Link to="/patient/free-checkups" className="flex items-center gap-2 rounded-[11px] border px-3 py-3 text-sm font-semibold hover:border-primary hover:text-primary"><HeartPulse className="h-4 w-4 shrink-0 text-primary" />Free checkups</Link>
               </div>
               <GetStarted />
             </div>
