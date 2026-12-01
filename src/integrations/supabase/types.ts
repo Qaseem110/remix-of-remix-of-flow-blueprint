@@ -24,6 +24,7 @@ export type Database = {
           resource: string
           subject_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -46,21 +47,22 @@ export type Database = {
       }
       appointments: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           doctor_id: string
           id: string
           patient_id: string
           tracking_number: string | null
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id: string
           id: string
           patient_id: string
           tracking_number?: string | null
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id?: string
           id?: string
           patient_id?: string
@@ -70,15 +72,16 @@ export type Database = {
       }
       availability: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
         }
         Relationships: [
@@ -102,6 +105,7 @@ export type Database = {
           started_at: string
           uploader_id: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id: string
           created_at?: string
@@ -127,15 +131,16 @@ export type Database = {
       care_items: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           kind: string
           owner_id: string
           recipient_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id: string
           kind: string
           owner_id: string
@@ -143,7 +148,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           kind?: string
           owner_id?: string
@@ -153,19 +158,20 @@ export type Database = {
       }
       consultations: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           doctor_id: string
           id: string
           patient_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id: string
           id: string
           patient_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id?: string
           id?: string
           patient_id?: string
@@ -181,6 +187,7 @@ export type Database = {
           last_summary_date: string | null
           phone: string
         }
+        ComputedFields: never
         Insert: {
           daily_time?: string
           discussion_alerts?: boolean
@@ -209,15 +216,16 @@ export type Database = {
       }
       doctors: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
         }
         Relationships: [
@@ -234,21 +242,22 @@ export type Database = {
         Row: {
           author_id: string
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           order_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id: string
           order_id: string
         }
         Update: {
           author_id?: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           order_id?: string
         }
@@ -266,17 +275,18 @@ export type Database = {
         Row: {
           appointment_id: string
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           doctor_id: string
           id: string
           lab_id: string
           patient_id: string
           tracking_number: string | null
         }
+        ComputedFields: never
         Insert: {
           appointment_id: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id: string
           id: string
           lab_id: string
@@ -286,7 +296,7 @@ export type Database = {
         Update: {
           appointment_id?: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id?: string
           id?: string
           lab_id?: string
@@ -305,15 +315,16 @@ export type Database = {
       }
       labs: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
         }
         Relationships: [
@@ -328,17 +339,18 @@ export type Database = {
       }
       medical_safety: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           member_id: string
           patient_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           member_id?: string
           patient_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           member_id?: string
           patient_id?: string
         }
@@ -350,6 +362,7 @@ export type Database = {
           term: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           search_day?: string
           term: string
@@ -364,17 +377,18 @@ export type Database = {
       }
       medicines: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           pharmacy_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
           pharmacy_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           pharmacy_id?: string
         }
@@ -399,6 +413,7 @@ export type Database = {
           sent_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id?: string | null
           body: string
@@ -423,17 +438,18 @@ export type Database = {
       }
       notifications: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
           user_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           user_id?: string
         }
@@ -441,15 +457,16 @@ export type Database = {
       }
       patients: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
         }
         Relationships: [
@@ -464,15 +481,16 @@ export type Database = {
       }
       pharmacies: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
         }
         Relationships: [
@@ -485,6 +503,49 @@ export type Database = {
           },
         ]
       }
+      platform_content: {
+        Row: {
+          application_url: string
+          body: string
+          created_at: string
+          employment_type: string
+          id: string
+          kind: string
+          location: string
+          published: boolean
+          summary: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_url?: string
+          body: string
+          created_at?: string
+          employment_type?: string
+          id?: string
+          kind: string
+          location?: string
+          published?: boolean
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          application_url?: string
+          body?: string
+          created_at?: string
+          employment_type?: string
+          id?: string
+          kind?: string
+          location?: string
+          published?: boolean
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       post_comments: {
         Row: {
           author_id: string
@@ -495,6 +556,7 @@ export type Database = {
           id: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           author_name?: string
@@ -529,6 +591,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -564,6 +627,7 @@ export type Database = {
           title: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           author_name?: string
@@ -600,6 +664,7 @@ export type Database = {
           id: string
           notes: string
         }
+        ComputedFields: never
         Insert: {
           doctor_id: string
           id: string
@@ -614,17 +679,18 @@ export type Database = {
       }
       profiles: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
           role?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           role?: string
         }
@@ -633,19 +699,20 @@ export type Database = {
       receptionists: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           doctor_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id: string
           id: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id?: string
           id?: string
         }
@@ -657,6 +724,7 @@ export type Database = {
           expires_at: string
           patient_id: string
         }
+        ComputedFields: never
         Insert: {
           doctor_id: string
           expires_at: string
@@ -675,6 +743,7 @@ export type Database = {
           pin_hash: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           patient_id: string
           pin_hash: string
@@ -689,19 +758,20 @@ export type Database = {
       }
       reviews: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           doctor_id: string
           id: string
           patient_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id: string
           id: string
           patient_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id?: string
           id?: string
           patient_id?: string
@@ -710,15 +780,16 @@ export type Database = {
       }
       settings: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
         }
         Relationships: []
@@ -728,6 +799,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role: string
           user_id: string
@@ -741,21 +813,22 @@ export type Database = {
       volunteer_bookings: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           patient_id: string
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id: string
           patient_id: string
           session_id: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           patient_id?: string
           session_id?: string
@@ -773,19 +846,20 @@ export type Database = {
       volunteer_sessions: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           doctor_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id: string
           id: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doctor_id?: string
           id?: string
         }
@@ -796,14 +870,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_second_factor_ready: { Args: never; Returns: boolean }
+      admin_second_factor_ready: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       can_view_profile: { Args: { target: string }; Returns: boolean }
       cancel_doctor_day: {
         Args: { reason: string; target_date: string }
         Returns: number
       }
       doctor_reputation: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           comments: number
           doctor_id: string
@@ -814,7 +891,7 @@ export type Database = {
       }
       has_report_access: { Args: { patient: string }; Returns: boolean }
       has_report_pin: { Args: { patient: string }; Returns: boolean }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       kiosk_check_in: {
         Args: { method: string; value: string }
         Returns: string
@@ -841,20 +918,23 @@ export type Database = {
         Returns: boolean
       }
       popular_medicine_searches: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           searches: number
           term: string
         }[]
       }
       post_author_active: { Args: { author: string }; Returns: boolean }
-      queue_doctor_start_alerts: { Args: never; Returns: number }
+      queue_doctor_start_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       queue_doctor_summary: {
         Args: { target_doctor: string }
         Returns: undefined
       }
       queue_peers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           data: Json
           doctor_id: string
@@ -866,7 +946,7 @@ export type Database = {
         Returns: undefined
       }
       reception_can: { Args: { _perm: string }; Returns: boolean }
-      reception_doctor: { Args: never; Returns: string }
+      reception_doctor: { Args: Record<PropertyKey, never>; Returns: string }
       record_document_access: {
         Args: { access_action: string; document_id: string }
         Returns: undefined

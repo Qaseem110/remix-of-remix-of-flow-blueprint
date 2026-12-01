@@ -312,6 +312,22 @@ export interface Notification {
   link?: string;
 }
 
+export type PlatformContentKind = "job" | "update";
+export interface PlatformContent {
+  id: string;
+  kind: PlatformContentKind;
+  title: string;
+  summary: string;
+  body: string;
+  location: string;
+  employmentType: string;
+  applicationUrl: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+export type PlatformContentDraft = Omit<PlatformContent, "id" | "createdAt" | "updatedAt">;
+
 export interface Settings {
   doctorVerification: boolean;
   checkInMethods: { appointmentId: boolean; phone: boolean };
@@ -351,6 +367,7 @@ interface State {
   notifications: Notification[];
   settings: Settings;
   reviews: Review[];
+  platformContent: PlatformContent[];
   pharmacies: Pharmacy[];
   medicines: Medicine[];
   receptionists: Receptionist[];
@@ -423,7 +440,7 @@ function seed(): State {
   return {
     users, doctors, patients, availability, appointments, consultations, notifications,
     settings: { doctorVerification: true, checkInMethods: { appointmentId: true, phone: true }, joinWindowMinutes: 10, allowedFileTypes: ["pdf", "jpg", "jpeg", "png"], turnApproachingAhead: 1 },
-    reviews: [],
+    reviews: [], platformContent: [],
     pharmacies: [], medicines: [], labs: [], labOrders: [], labMessages: [], volunteerSessions: [], volunteerBookings: [],
     receptionists: [{ id: "u-rec1", doctorId: "u-doc1", name: "Front Desk", email: "desk@sahoolat.test", phone: "03001234567", permissions: { book: true, queue: true, checkIn: true, cancel: false } }],
     sessionUserId: null,
@@ -434,7 +451,7 @@ function seed(): State {
 /** Supabase is used everywhere except unit tests (which run on the seed data). */
 const SB = import.meta.env.MODE !== "test";
 const DEFAULT_SETTINGS: Settings = { doctorVerification: true, checkInMethods: { appointmentId: true, phone: true }, joinWindowMinutes: 10, allowedFileTypes: ["pdf", "jpg", "jpeg", "png"], turnApproachingAhead: 1 };
-const emptyState = (): State => ({ users: [], doctors: [], patients: [], availability: [], appointments: [], consultations: [], notifications: [], settings: DEFAULT_SETTINGS, reviews: [], pharmacies: [], medicines: [], receptionists: [], labs: [], labOrders: [], labMessages: [], volunteerSessions: [], volunteerBookings: [], sessionUserId: null });
+const emptyState = (): State => ({ users: [], doctors: [], patients: [], availability: [], appointments: [], consultations: [], notifications: [], settings: DEFAULT_SETTINGS, reviews: [], platformContent: [], pharmacies: [], medicines: [], receptionists: [], labs: [], labOrders: [], labMessages: [], volunteerSessions: [], volunteerBookings: [], sessionUserId: null });
 let state: State = SB ? emptyState() : seed();
 let ready = !SB;
 let hydrating = false;
@@ -448,7 +465,7 @@ function set(fn: (s: State) => State) {
 }
 
 // ---------- Supabase sync ----------
-type TableKey = "users" | "doctors" | "patients" | "availability" | "appointments" | "consultations" | "notifications" | "reviews" | "pharmacies" | "medicines" | "labs" | "labOrders" | "labMessages" | "volunteerSessions" | "volunteerBookings";
+type TableKey = "users" | "doctors" | "patients" | "availability" | "appointments" | "consultations" | "notifications" | "reviews" | "platformContent" | "pharmacies" | "medicines" | "labs" | "labOrders" | "labMessages" | "volunteerSessions" | "volunteerBookings";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const TABLES: { key: TableKey; table: string; id: (x: any) => string; row: (x: any) => Record<string, unknown>; from: (r: any) => any }[] = [
   { key: "users", table: "profiles", id: (u) => u.id, row: (u) => { const { password: _p, ...d } = u; return { id: u.id, role: u.role, data: d }; }, from: (r) => ({ ...r.data, id: r.id, role: r.role, password: "" }) },
@@ -466,6 +483,7 @@ const TABLES: { key: TableKey; table: string; id: (x: any) => string; row: (x: a
   { key: "volunteerSessions", table: "volunteer_sessions", id: (v) => v.id, row: (v) => ({ id: v.id, doctor_id: v.doctorId, data: v }), from: (r) => ({ ...r.data, id: r.id, doctorId: r.doctor_id }) },
   { key: "volunteerBookings", table: "volunteer_bookings", id: (b) => b.id, row: (b) => ({ id: b.id, session_id: b.sessionId, patient_id: b.patientId, data: b }), from: (r) => ({ ...r.data, id: r.id, sessionId: r.session_id, patientId: r.patient_id }) },
   { key: "reviews", table: "reviews", id: (r) => r.id, row: (r) => ({ id: r.id, doctor_id: r.doctorId, patient_id: r.patientId, data: r }), from: (r) => ({ ...r.data, id: r.id }) },
+  { key: "platformContent", table: "platform_content", id: (x) => x.id, row: (x) => ({ id: x.id, kind: x.kind, title: x.title, summary: x.summary, body: x.body, location: x.location, employment_type: x.employmentType, application_url: x.applicationUrl, published: x.published, created_at: x.createdAt, updated_at: x.updatedAt }), from: (r) => ({ id: r.id, kind: r.kind, title: r.title, summary: r.summary, body: r.body, location: r.location, employmentType: r.employment_type, applicationUrl: r.application_url, published: r.published, createdAt: r.created_at, updatedAt: r.updated_at }) },
 ];
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -1680,6 +1698,79 @@ export async function runMedicineReminders(userId: string) {
 }
 
 // ---------- Admin ----------
+export function canManagePlatformContent(role: Role | null | undefined) {
+  return role === "admin";
+}
+
+export function validatePlatformContentDraft(draft: PlatformContentDraft): PlatformContentDraft {
+  const title = draft.title.trim();
+  const summary = draft.summary.trim();
+  const body = draft.body.trim();
+  const location = draft.location.trim();
+  const employmentType = draft.employmentType.trim();
+  const applicationUrl = draft.applicationUrl.trim();
+  if (title.length < 3 || title.length > 160) throw new Error("Title must be 3–160 characters");
+  if (summary.length > 500) throw new Error("Summary must be 500 characters or fewer");
+  if (!body || body.length > 20000) throw new Error("Description must be 1–20,000 characters");
+  if (location.length > 160 || employmentType.length > 80) throw new Error("Job details are too long");
+  if (applicationUrl && !/^https?:\/\/[^ ]+$/i.test(applicationUrl)) throw new Error("Application link must start with http:// or https://");
+  return { ...draft, title, summary, body, location, employmentType, applicationUrl };
+}
+
+function requirePlatformContentAdmin() {
+  const role = state.users.find((u) => u.id === state.sessionUserId)?.role;
+  if (!canManagePlatformContent(role)) throw new Error("Only administrators can manage Careers and Updates");
+}
+
+export async function savePlatformContent(draft: PlatformContentDraft, id?: string): Promise<PlatformContent> {
+  requirePlatformContentAdmin();
+  const existing = id ? state.platformContent.find((item) => item.id === id) : undefined;
+  if (id && !existing) throw new Error("Content not found");
+  const normalized = validatePlatformContentDraft(draft);
+  const item: PlatformContent = {
+    ...normalized,
+    id: existing?.id ?? uid("PC"),
+    createdAt: existing?.createdAt ?? now(),
+    updatedAt: now(),
+  };
+  await writeRow("platform_content", {
+    id: item.id,
+    kind: item.kind,
+    title: item.title,
+    summary: item.summary,
+    body: item.body,
+    location: item.location,
+    employment_type: item.employmentType,
+    application_url: item.applicationUrl,
+    published: item.published,
+    created_at: item.createdAt,
+    updated_at: item.updatedAt,
+  }, !existing);
+  hydrating = true;
+  try {
+    set((s) => ({ ...s, platformContent: existing ? s.platformContent.map((entry) => entry.id === item.id ? item : entry) : [item, ...s.platformContent] }));
+  } finally {
+    hydrating = false;
+  }
+  return item;
+}
+
+export async function deletePlatformContent(id: string): Promise<void> {
+  requirePlatformContentAdmin();
+  if (!state.platformContent.some((item) => item.id === id)) throw new Error("Content not found");
+  if (SB) {
+    const { supabase } = await import("./supabase");
+    const { error } = await supabase.from("platform_content").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+  hydrating = true;
+  try {
+    set((s) => ({ ...s, platformContent: s.platformContent.filter((item) => item.id !== id) }));
+  } finally {
+    hydrating = false;
+  }
+}
+
 export function setVerification(doctorId: string, v: VerificationStatus) {
   updateDoctorProfile(doctorId, { verification: v });
   notify(doctorId, `Verification ${v === "Approved" ? "approved" : v === "Rejected" ? "rejected" : "pending"}`, v === "Approved" ? "Your profile is now visible to patients." : v === "Rejected" ? "Your registration was rejected. Contact support." : "Your account is under review.", "/doctor");

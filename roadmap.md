@@ -68,3 +68,10 @@
 - [x] Doctor feed (blogs/photos/video links), likes/comments, sharing, reputation ranking, homepage tabs, forum
 - [x] Remove lab test from consultation; block past bookings; 10-min doctor start alert; move lab tests into home collection
 - [x] Switch clinic clock to Pakistan time (Asia/Karachi)
+
+# Public discovery & announcements
+- [ ] Add a premium public medicine finder section to the homepage.
+- [ ] Add a public Careers page with admin-managed job listings.
+- [ ] Add public HealthSahoolat updates with admin-managed posts.
+- [ ] Reduce lab test booking choices to a medium, less crowded size.
+- [ ] Verify public access, admin-only editing, saves across refresh, and desktop/mobile layouts.

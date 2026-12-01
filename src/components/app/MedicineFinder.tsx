@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { MapPin, Phone, Search, Store, MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { recordMedicineSearch, popularMedicineSearches, searchMedicines, useStore, type Pharmacy } from "@/lib/store";
+import { recordMedicineSearch, popularMedicineSearches, searchMedicines, useStore, useSession, type Pharmacy } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { saveCareItem } from "@/lib/store";
@@ -19,11 +19,12 @@ const wa = (phone: string) => `https://wa.me/${phone.replace(/[^\d]/g, "").repla
 /** Search medicines listed by medical stores; shows store contact and map location. */
 export function MedicineFinder() {
   const st = useStore((s) => s);
+  const user = useSession();
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
   const [popular,setPopular]=useState<string[]>([]);
-  useEffect(()=>{void popularMedicineSearches().then(setPopular).catch(()=>{});},[]);
-  useEffect(()=>{if(q.trim().length<2)return;const timer=setTimeout(()=>{void recordMedicineSearch(q).then(()=>popularMedicineSearches()).then(setPopular).catch(()=>{});},1000);return()=>clearTimeout(timer);},[q]);
+  useEffect(()=>{if(!user){setPopular([]);return;}void popularMedicineSearches().then(setPopular).catch(()=>{});},[user?.id]);
+  useEffect(()=>{if(!user||q.trim().length<2)return;const timer=setTimeout(()=>{void recordMedicineSearch(q).then(()=>popularMedicineSearches()).then(setPopular).catch(()=>{});},1000);return()=>clearTimeout(timer);},[q,user?.id]);
   const results = searchMedicines(st, q, city);
   return (
     <div>
